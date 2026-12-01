@@ -21,7 +21,7 @@ jobs:
       - run: npm install --no-audit --no-fund --legacy-peer-deps
 
       - name: Inject tour
-        run: python3 scripts/ci_patch_tour.py
+        run: python3 scripts/ci_patch_shots.py
 
       - name: Prebuild iOS project
         run: npx expo prebuild --platform ios --clean --non-interactive
@@ -65,9 +65,9 @@ jobs:
           OUT="$RUNNER_TEMP/shots"
           mkdir -p "$OUT"
           xcrun simctl launch --terminate-running-process "$DEV" "$BUNDLE_ID"
-          for t in $(seq 1 70); do
+          for t in $(seq 1 45); do
             xcrun simctl io "$DEV" screenshot "$OUT/f$(printf "%02d" $t).png" >/dev/null 2>&1 || true
-            sleep 1
+            sleep 2
           done
           ls -1 "$OUT" | wc -l
 
