@@ -11,6 +11,7 @@ import GarageScreen from './src/screens/GarageScreen';
 import CheckScreen from './src/screens/CheckScreen';
 import LedgerScreen from './src/screens/LedgerScreen';
 import ReportScreen from './src/screens/ReportScreen';
+import { reviewOnOpen, reviewOnValue } from './src/review';
 
 const TABS = [
   { key: 'garage', label: 'Garage' },
@@ -28,7 +29,14 @@ export default function App() {
   useEffect(() => {
     store.load().then(setState);
     ai.availability().then(setAiStatus);
+    reviewOnOpen();
   }, []);
+
+  // 每存下一条真实记录记一次价值事件；评分请求的门槛在原生侧判断
+  const recordCount = state.charges.length + state.readings.length;
+  useEffect(() => {
+    if (recordCount > 0) reviewOnValue();
+  }, [recordCount]);
 
   const vehicle = useMemo(() => {
     const v = state.vehicles.find((x) => x.id === state.activeVehicleId) || state.vehicles[0];
